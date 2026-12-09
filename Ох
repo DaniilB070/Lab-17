@@ -1,0 +1,167 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include "lab.h"
+double calculate_average(double arr[], int size) {
+    if (size == 0) return 0.0;
+    double sum = 0;
+    for (int i = 0; i < size; i++) sum += arr[i];
+    return sum / size;
+}
+int count_less_than_average(double arr[], int size) {
+    double average = calculate_average(arr, size);
+    int count = 0;
+    for (int i = 0; i < size; i++) {
+        if (arr[i] < average) count++;
+    }
+    return count;
+}
+int hasDuplicates(const double* a, int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = i + 1; j < n; j++) {
+            if (a[i] == a[j]) return 1;
+        }
+    }
+    return 0;
+}
+double* full_elements(double* ptr_array, int size) {
+    printf("Введите %d элементов массива (вещественные числа):\n", size);
+    for (int i = 0; i < size; i++) {
+        scanf("%lf", &ptr_array[i]);
+    }
+    return ptr_array;
+}
+double* calc_elements(double* ptr_array, int size) {
+    double* new_array = (double*)malloc(size * sizeof(double));
+    if (new_array == NULL) return NULL;
+
+    double sum = 0;
+    for (int i = 0; i < size; i++) sum += ptr_array[i];
+    double average = sum / size;
+
+    for (int i = 0; i < size; i++) {
+        new_array[i] = ptr_array[i] - average;
+    }
+    return new_array;
+}
+int put_elements(double* ptr_array, int size) {
+    for (int i = 0; i < size; i++) {
+        printf("%.2f ", ptr_array[i]);
+    }
+    printf("\n");
+    return 0;
+}
+int delete_less_than_average(double* ptr_arr, int size) {
+    if (size == 0) return 0;
+
+    double sum = 0;
+    for (int i = 0; i < size; i++) sum += ptr_arr[i];
+    double avg = sum / size;
+
+    int current_size = size;
+    int i = 0;
+
+    while (i < current_size) {
+        if (ptr_arr[i] < avg) {
+            for (int j = i; j < current_size - 1; j++) {
+                ptr_arr[j] = ptr_arr[j + 1];
+            }
+            current_size--;
+        }
+        else {
+            i++;
+        }
+    }
+    return current_size;
+}
+int insert_after_positives(double** ptr_array, int size) {
+    int new_size = size;
+
+    for (int i = 0; i < size; i++) {
+        if ((*ptr_array)[i] > 0) {
+            new_size++;
+        }
+    }
+
+    if (new_size == size) return size;
+
+    double* new_arr = (double*)realloc(*ptr_array, new_size * sizeof(double));
+    if (new_arr == NULL) {
+        printf("Ошибка памяти!\n");
+        return size;
+    }
+
+    *ptr_array = new_arr;
+
+    int j = new_size - 1;
+    for (int i = size - 1; i >= 0; i--) {
+        (*ptr_array)[j] = (*ptr_array)[i];
+        j--;
+
+        if ((*ptr_array)[i] > 0) {
+            (*ptr_array)[j] = -999.0;
+            j--;
+        }
+    }
+    return new_size;
+}
+void task1() {
+    printf("\n--- ЗАДАНИЕ 1: Динамический массив ---\n");
+    double* ptr_array;
+    int size;
+
+    printf("Введите размер массива: ");
+    if (scanf("%d", &size) != 1 || size <= 0) {
+        printf("Ошибка: неверный размер.\n");
+        return;
+    }
+    ptr_array = (double*)malloc(size * sizeof(double));
+    if (ptr_array == NULL) return;
+
+    full_elements(ptr_array, size);
+
+    if (hasDuplicates(ptr_array, size)) {
+        printf("Внимание: в массиве есть повторяющиеся элементы!\n");
+    }
+    else {
+        printf("Все элементы массива уникальны.\n");
+    }
+    printf("[ДЗ 13] Среднее арифметическое: %.2f\n", calculate_average(ptr_array, size));
+    printf("[ДЗ 13] Элементов меньше среднего: %d\n", count_less_than_average(ptr_array, size));
+
+    double* new_array = calc_elements(ptr_array, size);
+    if (new_array == NULL) {
+        free(ptr_array);
+        return;
+    }
+    printf("Исходный массив: ");
+    put_elements(ptr_array, size);
+    printf("Преобразованный массив: ");
+    put_elements(new_array, size);
+    free(ptr_array);
+    free(new_array);
+}
+void task2() {
+    printf("\n--- ЗАДАНИЕ 2: Удаление и Вставка (-999) ---\n");
+    double* ptr_array;
+    int size;
+    printf("Введите размер массива: ");
+    if (scanf("%d", &size) != 1 || size <= 0) {
+        printf("Ошибка: неверный размер.\n");
+        return;
+    }
+    ptr_array = (double*)malloc(size * sizeof(double));
+    if (ptr_array == NULL) return;
+    full_elements(ptr_array, size);
+    printf("\nИсходный массив: ");
+    put_elements(ptr_array, size);
+    int size_after_delete = delete_less_than_average(ptr_array, size);
+    printf("После удаления (< среднего): ");
+    put_elements(ptr_array, size_after_delete);
+    printf("Размер после удаления: %d\n", size_after_delete);
+    int final_size = insert_after_positives(&ptr_array, size_after_delete);
+    printf("\nИтоговый массив (после вставки -999): ");
+    put_elements(ptr_array, final_size);
+    printf("Итоговый размер: %d\n", final_size);
+    free(ptr_array);
+}

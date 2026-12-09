@@ -1,0 +1,57 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <locale.h>
+#include "KT.h"
+
+int main(void)
+{
+    setlocale(LC_ALL, "Russian");
+
+    int choice;
+
+    do
+    {
+        printf("\n========== МЕНЮ ==========\n");
+        printf("1 - Задание 13 (работа с массивом)\n");
+        printf("2 - Задание 14 (сдвиг массива)\n");
+        printf("3 - Задание 2.2 (вставка -999)\n");
+        printf("0 - Выход\n");
+        printf("==========================\n");
+        printf("Выберите задание: ");
+
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("Ошибка ввода!\n");
+            return 1;
+        }
+
+        switch (choice)
+        {
+            case 1:
+                printf("\n--- Задание 13 ---\n");
+                lab13();
+                break;
+
+            case 2:
+                printf("\n--- Задание 14 ---\n");
+                lab14();
+                break;
+
+            case 3:
+                printf("\n--- Задание 2.2 (вставка -999) ---\n");
+                lab22();
+                break;
+
+            case 0:
+                printf("Выход из программы...\n");
+                break;
+
+            default:
+                printf("Неверный номер задания! Попробуйте снова.\n");
+                break;
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
